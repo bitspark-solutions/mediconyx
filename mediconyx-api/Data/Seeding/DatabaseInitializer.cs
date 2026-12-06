@@ -12,12 +12,8 @@ public static class DatabaseInitializer
 {
     public static async Task InitializeDatabaseAsync(this WebApplication app)
     {
-        // Run migrations on startup (Development only)
-        if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Test"))
-        {
-            return;
-        }
-
+        // Run migrations + platform/RBAC seeders on startup in every environment.
+        // Demo seeders (hospital/staff) are strictly Development/Test — see below.
         using (var scope = app.Services.CreateScope())
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
