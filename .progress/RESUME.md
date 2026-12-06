@@ -102,3 +102,11 @@ Test results (2026-11-17, fresh test DB):
 7. Admin dashboard KPI placeholders; dead login-page links; owner dashboard with real metrics + master UI for subscription edits (API exists: `PUT /api/TenantSettings/subscription/{tenantId}`).
 8. ~~Module toggles not enforced~~ done 2026-07-26 (editable + middleware gate). ~~Subscription management~~ done 2026-07-26 (master endpoint, seat limit, expiry login block).
 9. `POST /api/Doctor` bypasses the tenant seat limit (`UserService.CreateUserAsync` enforces it; doctor creation adds the user directly) — decide intended behavior and align (2026-11-09).
+
+## Production deployment on VPS (2026-12-06) — Sana
+
+- VPS 51.222.207.157 (Docker + buildx builder "kiri", gh authed as bitsparkfox).
+- Prod stack live: `docker compose --env-file .env.prod up -d` — project `mediconyx-prod`. UI http://51.222.207.157:9673, API :9765, DB 9543 + storage 8890 loopback-only. `.env.prod` generated with fresh secrets (gitignored), master `master@mediconyx.local`.
+- Bug fixed: DatabaseInitializer skipped everything in Production → 42P01 on first login. Now migrations + Platform/Branch/Permission seeders run in all envs; demo seeders stay dev/test. Branch `fix/prod-db-initializer` pushed (commit dfe1b22) — MERGE TO MASTER pending.
+- Verified: all 4 containers healthy, login 200 with JWT (Master role).
+- Pending: domain + TLS (Mohsin to provide domain), real SMTP creds, HTTPS reverse proxy, NEXT_PUBLIC_API_BASE_URL rebuild when domain lands.
